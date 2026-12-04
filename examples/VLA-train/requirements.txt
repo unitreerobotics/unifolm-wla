@@ -1,0 +1,16 @@
+torch>=2.8
+torchvision
+accelerate          # 多卡训练(--gpus)用; 单卡也要装(train.py 用它统一单/多卡逻辑)
+numpy
+pandas
+pyarrow             # 读取 parquet 文件
+av                  # PyAV, 解码 lerobot 数据集里的 AV1 视频
+mcap                # 读取全身遥操作运控录制的 mcap 数据集
+opencv-python
+tqdm
+matplotlib          # 可选, 离线验证时画曲线
+regex               # Qwen3 分词器的 Unicode 正则
+pin                 # pinocchio: mcap 抽帧/wbc 部署的正运动学(fk.py), 以及手臂重力补偿力矩
+# 真机部署额外需要:
+pyzmq               # 接收机器人相机图像
+# unitree_sdk2py    # 请从 https://github.com/unitreerobotics/unitree_sdk2_python 安装 (pip install -e .)
