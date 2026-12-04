@@ -9,6 +9,7 @@ authors = [
     {name = "Kai Chen", email="rd_ck3@unitree.com"},
     {name = "Jiahao Jiang", email="rd_jjh@unitree.com"},
     {name = "Yuchen Xiao", email="rd_xyc@unitree.com"},
+    {name = "Xiangming Sun", email="2641911366@qq.com"},
 ]
 description = "unifolm_wla: A Lego-like Codebase for Vision-Language-Action Model Developing ."
 version = "1.0.1"
