@@ -58,7 +58,7 @@ from unifolm_wla.dataloader.multi_source_dataset.single_source_dataset import cr
 from unifolm_wla.dataloader.multi_source_dataset.action_mapping import STATE_SLICES  # noqa: E402
 
 _UNITREE_EVAL_DIR = str(
-    Path(_WORKSPACE_ROOT) / "examples" / "pretrain" / "eval_files" / "unitree"
+    Path(_WORKSPACE_ROOT) / "examples" / "unifolm_wla" / "eval_files" / "unitree"
 )
 if _UNITREE_EVAL_DIR not in sys.path:
     sys.path.insert(0, _UNITREE_EVAL_DIR)
@@ -304,10 +304,12 @@ def main():
                             "bounds/stride and that the msgpack server is reachable.")
     if not fill_mask.all():
         last_filled = int(np.where(fill_mask)[0].max()) + 1
-        gt_abs_all = gt_abs_all[:last_filled]
-        gt_rel_all = gt_rel_all[:last_filled]
+        # Preserve frame indices in the plot, but exclude gaps between
+        # short chunks from both the figure and the reported L1 means.
+        missing = ~fill_mask[:last_filled, None]
         gt_ee_xyz_all, srv_ee_xyz_all = (
-            a[:last_filled] for a in (gt_ee_xyz_all, srv_ee_xyz_all)
+            np.ma.array(a[:last_filled], mask=np.broadcast_to(missing, a[:last_filled].shape))
+            for a in (gt_ee_xyz_all, srv_ee_xyz_all)
         )
         ep_len = last_filled
         chunk_starts = [s for s in chunk_starts if s < last_filled]
@@ -330,7 +332,7 @@ def main():
 
     # 8. Summary.
     print("\n" + "=" * 60)
-    print(f"Episode {args.episode_idx} | {ep_len} frames | {len(chunk_starts)} chunks")
+    print(f"Episode {args.episode_idx} | {int(fill_mask.sum())} evaluated frames | {len(chunk_starts)} chunks")
     print("=" * 60)
     report_episode_l1("abs EE xyz (server vs GT)", gt_ee_xyz_all, srv_ee_xyz_all, EE_XYZ_LABELS)
     print(f"\nPlots saved to: {save_dir.resolve()}")
