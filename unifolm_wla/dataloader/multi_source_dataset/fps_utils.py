@@ -19,10 +19,15 @@ def resample_action_chunk(
     Returns:
         (target_fps, D) resampled action values
     """
+    n_src = actions.shape[0]
+    if n_src == 0:
+        raise ValueError("Cannot resample an empty action chunk")
     if source_fps == target_fps:
         return actions
+    if n_src == 1:
+        # A single observation is both endpoints. There is no slope to fit.
+        return np.repeat(actions, target_fps, axis=0)
 
-    n_src = actions.shape[0]
     src_t = np.linspace(0.0, (n_src - 1) / source_fps, n_src)
     tgt_t = np.linspace(0.0, (target_fps - 1) / target_fps, target_fps)
 
